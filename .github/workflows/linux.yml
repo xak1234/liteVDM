@@ -1,0 +1,34 @@
+name: Build Linux portable
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'release/portable']
+    paths: ['linux/**', '.github/workflows/linux.yml']
+  pull_request:
+    paths: ['linux/**', '.github/workflows/linux.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install X11 build and test dependencies
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends libx11-dev xvfb xauth openbox wmctrl xdotool x11-utils
+      - name: Build and exercise real workspaces
+        run: |
+          make -C linux
+          strip --strip-unneeded dist/liteVDM-linux-x86_64
+          bash linux/test-x11.sh dist/liteVDM-linux-x86_64
+          file dist/liteVDM-linux-x86_64
+          sha256sum dist/liteVDM-linux-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liteVDM-linux-x86_64
+          path: dist/liteVDM-linux-x86_64
+          if-no-files-found: error
