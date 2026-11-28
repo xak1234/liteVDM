@@ -80,6 +80,9 @@ window to the desktop you clicked from. If the app only flashes its button,
 liteVDM gives it 1.5 seconds to open locally, then brings its topmost matching
 window across. Further keyboard or mouse input cancels the pending action.
 
+Windows 1.0.1 handles taskbar clicks on a dedicated thread, so opening the first
+Chrome window on a desktop can run alongside the preview strip.
+
 At startup, liteVDM sets the Windows taskbar and Alt+Tab lists to **Only on the
 desktop I'm using**. On OpenTaskbar, also enable **Only windows on this
 desktop** in its own settings. liteVDM recognises standard Windows taskbar app

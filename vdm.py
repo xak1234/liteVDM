@@ -398,7 +398,7 @@ class VDM:
         taskbar = None
         if self.settings.get("local_task_switching", True):
             configure_desktop_scope()
-            taskbar = TaskbarActivation(self.root, pid_exe_for_hwnd, last_input_tick)
+            taskbar = TaskbarActivation(pid_exe_for_hwnd, last_input_tick)
         self._active_border_var = tk.BooleanVar(
             master=self.root,
             value=bool(self.settings.get("active_border", True)))
@@ -1154,18 +1154,14 @@ class VDM:
 
 def _self_test():
     """Exercise the GUI, desktop and taskbar bindings inside the actual release."""
-    from comtypes.client import CreateObject, GetModule
-
     root = tk.Tk()
     root.withdraw()
     try:
-        api = GetModule("UIAutomationCore.dll")
-        automation = CreateObject(api.CUIAutomation, interface=api.IUIAutomation)
-        if not automation.GetRootElement() or not get_virtual_desktops():
+        if not get_virtual_desktops():
             raise RuntimeError("Windows desktop services unavailable")
-        observer = TaskbarActivation(root, pid_exe_for_hwnd, last_input_tick)
+        observer = TaskbarActivation(pid_exe_for_hwnd, last_input_tick)
         try:
-            if not observer.hook:
+            if not observer.wait_ready():
                 raise RuntimeError("Windows taskbar notifications unavailable")
             with mss.MSS() as capture:
                 monitor = capture.monitors[1]
