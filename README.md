@@ -51,21 +51,28 @@ environment, then the Windows Python launcher. To run with a console, use
 
 ## Keep actions on the current desktop
 
-At startup, VDM sets Windows' taskbar and Alt+Tab window lists to **Only on
-the desktop I'm using**. Clicking File Explorer on the taskbar therefore uses
-the current desktop's windows instead of selecting an Explorer window on a
-different desktop. These are per-user Windows settings and remain set after
-VDM exits. Click a desktop preview or press Win+Ctrl+Arrow to switch desktops.
-Apps pinned to all desktops remain visible.
+A normal taskbar app click uses a window on the desktop where you clicked.
+If a new window opens there, the app's other windows stay in place. For a
+single-instance app that reactivates a window elsewhere, liteVDM brings that
+window to the desktop you clicked from. If the app only flashes its button,
+liteVDM gives it 1.5 seconds to open locally, then brings its topmost matching
+window across. Further keyboard or mouse input cancels the pending action.
 
-VDM also checks a window's desktop before restoring focus after a context
-menu, so moving a window elsewhere cannot pull you along when the menu closes.
+At startup, liteVDM sets the Windows taskbar and Alt+Tab lists to **Only on the
+desktop I'm using**. On OpenTaskbar, also enable **Only windows on this
+desktop** in its own settings. liteVDM recognises standard Windows taskbar app
+buttons with an application ID and OpenTaskbar's app buttons. It uses the
+Windows app ID or the executable recorded in the pin to identify the selected
+app. Modified clicks, Task View and desktop navigation keep their usual actions.
 
-To manage the taskbar/Alt+Tab scope yourself, set `local_task_switching` to
-`false` in `settings.json`, restart VDM, then choose your preferred settings
-under **Windows Settings → System → Multitasking → Desktops**. This does not
-override individual applications that deliberately activate their own windows
-on other desktops.
+Windows can refuse a move, for example for a protected window. If an app
+switches desktops itself, there can be a brief switch before its window is
+brought back. An unidentified button is left to the taskbar.
+
+To use Windows' own behaviour, set `local_task_switching` to `false` in
+`settings.json` and restart liteVDM. The per-user Windows filters remain at
+their last setting. You can change them under **Windows Settings → System →
+Multitasking → Desktops**.
 
 ## Auto focus
 

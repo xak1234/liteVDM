@@ -21,6 +21,7 @@ import mss
 from PIL import Image, ImageTk, ImageDraw, ImageFont
 from pyvda import AppView, VirtualDesktop, get_virtual_desktops, get_apps_by_z_order
 from desktop_scope import configure_desktop_scope
+from taskbar_activation import TaskbarActivation
 
 # ---------- config ----------
 PANE_W, PANE_H = 160, 90
@@ -384,8 +385,10 @@ class VDM:
         self._last_auto_focus = 0.0
 
         self.settings = load_settings()
+        taskbar = None
         if self.settings.get("local_task_switching", True):
             configure_desktop_scope()
+            taskbar = TaskbarActivation(self.root, pid_exe_for_hwnd, last_input_tick)
         self._active_border_var = tk.BooleanVar(
             master=self.root,
             value=bool(self.settings.get("active_border", True)))
@@ -407,8 +410,12 @@ class VDM:
         self.frame.pack(padx=PAD, pady=PAD)
 
         self.root.bind("<Button-3>", self.on_context)
-        self.tick()
-        self.root.mainloop()
+        try:
+            self.tick()
+            self.root.mainloop()
+        finally:
+            if taskbar is not None:
+                taskbar.close()
 
     def placeholder(self, n):
         img = Image.new("RGB", (PANE_W, PANE_H), "#2b2b2b")
