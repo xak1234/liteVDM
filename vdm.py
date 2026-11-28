@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import subprocess
+import sys
 import time
 import tkinter as tk
 from ctypes import wintypes
@@ -50,7 +51,16 @@ AUTO_FOCUS_COOLDOWN = 8.0        # min seconds between automatic switches
 AUTO_FOCUS_SCORE = 12.0          # activity score needed to win
 AUTO_FOCUS_SUSTAIN_TICKS = 2     # consecutive winning ticks before switching
 AUTO_FOCUS_TITLE_WEIGHT = 8.0    # a title change is worth this much score
-_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+def _state_directory():
+    if getattr(sys, "frozen", False):
+        profile = os.environ.get("LOCALAPPDATA") or os.path.expanduser(r"~\AppData\Local")
+        directory = os.path.join(profile, "liteVDM", "state")
+        os.makedirs(directory, exist_ok=True)
+        return directory
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+_BASE_DIR = _state_directory()
 SESSIONS_FILE = os.path.join(_BASE_DIR, "sessions.json")
 SETTINGS_FILE = os.path.join(_BASE_DIR, "settings.json")
 LOG_FILE = os.path.join(_BASE_DIR, "vdm.log")
@@ -1142,5 +1152,41 @@ class VDM:
         self.root.after(POLL_MS, self.tick)
 
 
+def _self_test():
+    """Exercise the GUI, desktop and taskbar bindings inside the actual release."""
+    from comtypes.client import CreateObject, GetModule
+
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        api = GetModule("UIAutomationCore.dll")
+        automation = CreateObject(api.CUIAutomation, interface=api.IUIAutomation)
+        if not automation.GetRootElement() or not get_virtual_desktops():
+            raise RuntimeError("Windows desktop services unavailable")
+        observer = TaskbarActivation(root, pid_exe_for_hwnd, last_input_tick)
+        try:
+            if not observer.hook:
+                raise RuntimeError("Windows taskbar notifications unavailable")
+            with mss.MSS() as capture:
+                monitor = capture.monitors[1]
+                pixel = capture.grab(dict(left=monitor["left"], top=monitor["top"],
+                                          width=1, height=1))
+                preview = ImageTk.PhotoImage(Image.frombytes("RGB", (1, 1), pixel.rgb),
+                                             master=root)
+                if preview.width() != 1:
+                    raise RuntimeError("Preview rendering failed")
+        finally:
+            observer.close()
+    finally:
+        root.destroy()
+
+
 if __name__ == "__main__":
-    VDM()
+    if sys.argv[1:] == ["--self-test"]:
+        try:
+            _self_test()
+        except Exception:
+            log.exception("release self-test failed")
+            sys.exit(1)
+    else:
+        VDM()

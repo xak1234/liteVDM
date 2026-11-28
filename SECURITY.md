@@ -16,7 +16,7 @@ practical.
 
 ## Local data
 
-liteVDM stores `sessions.json` beside the application. It can contain full
+The standalone Windows EXE stores `sessions.json` in `%LOCALAPPDATA%\liteVDM\state`. Running from source stores it beside the script. It can contain full
 paths to locally installed programs. Restoring a desktop can launch those
 programs under the current Windows account. Install in a private per-user
 folder and restrict write access to the application, its Python environment

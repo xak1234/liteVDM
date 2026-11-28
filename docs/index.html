@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111a24">
+  <meta name="description" content="Download liteVDM, a floating workspace switcher for Windows and Linux X11.">
+  <title>Download liteVDM · Windows and Linux</title>
+  <link rel="stylesheet" href="downloads.css">
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="./" aria-label="liteVDM home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>lite<strong>VDM</strong></a>
+    <nav aria-label="Project"><a href="https://github.com/xak1234/liteVDM">Source</a><a href="https://github.com/xak1234/liteVDM/releases/tag/v1.0.0">Release notes</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="version">Version 1.0.0</p>
+        <h1 id="title">Download <span>liteVDM</span></h1>
+        <p class="intro">Switch desktops and move windows from a small floating strip.</p>
+      </div>
+      <figure class="preview">
+        <img src="vdm-screenshot.png" width="382" height="104" alt="Two Windows desktop previews and the button to add another desktop">
+        <figcaption>Windows desktop strip</figcaption>
+      </figure>
+    </section>
+    <section class="downloads" aria-label="Choose your operating system">
+      <article class="card">
+        <div class="card-heading"><h2>Windows</h2><span class="arch">x64</span></div>
+        <p>Live desktop previews, session restore and taskbar clicks that keep the selected app on your desktop.</p>
+        <ul class="requirements"><li>Windows 10 or 11</li><li>Single EXE with Python included</li></ul>
+        <a class="button" href="https://github.com/xak1234/liteVDM/releases/download/v1.0.0/liteVDM-windows-x64.exe">Download for Windows <span class="file-size">19.3 MiB <b aria-hidden="true">↓</b></span></a>
+        <details><summary>Run the Windows app</summary><p>Double-click <code>liteVDM-windows-x64.exe</code>. The EXE is unsigned. Preferences, sessions and logs are stored in <code>%LOCALAPPDATA%\liteVDM\state</code>.</p></details>
+      </article>
+      <article class="card">
+        <div class="card-heading"><h2>Linux</h2><span class="arch">x86-64</span></div>
+        <p>See each workspace’s window layout. Click to switch workspaces or right-click to move the active window.</p>
+        <ul class="requirements"><li>X11 session with an EWMH window manager</li><li>libX11 and glibc 2.35 or newer</li></ul>
+        <a class="button" href="https://github.com/xak1234/liteVDM/releases/download/v1.0.0/liteVDM-linux-x86_64">Download for Linux <span class="file-size">26.3 KiB <b aria-hidden="true">↓</b></span></a>
+        <details><summary>Run the Linux app</summary><p>In the folder where you saved the binary, run</p><pre><code>chmod +x liteVDM-linux-x86_64
+./liteVDM-linux-x86_64</code></pre><p>This release requires an X11 login session. A Wayland session with XWayland does not provide the workspace controls it uses.</p></details>
+      </article>
+    </section>
+  </main>
+  <footer class="wrap"><span>liteVDM · MIT licence</span><nav aria-label="Release resources"><a href="https://github.com/xak1234/liteVDM/releases/download/v1.0.0/SHA256SUMS.txt">SHA-256 checksums</a><a href="https://github.com/xak1234/liteVDM/issues">Report an issue</a></nav></footer>
+</body>
+</html>

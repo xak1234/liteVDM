@@ -1,0 +1,67 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #eaf0f4;
+  background: #111a24;
+  --muted: #b5c4cf;
+  --line: #354352;
+  --sky: #8bd5ff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+.wrap { width: min(100% - 48px, 1060px); margin: 0 auto; }
+a { color: inherit; text-underline-offset: .25em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #ffcf78; outline-offset: 4px; border-radius: 3px; }
+.mast, footer, nav, .card-heading { display: flex; align-items: center; }
+.mast { justify-content: space-between; border-bottom: 1px solid var(--line); min-height: 76px; gap: 18px; }
+.brand { display: inline-flex; align-items: center; text-decoration: none; letter-spacing: -.065em; font-size: 24px; font-weight: 400; line-height: 1; }
+.brand strong { font-weight: 740; }
+.mark { display: inline-flex; align-items: center; gap: 2px; padding: 5px; margin-right: 9px; border: 1px solid #5d798b; border-radius: 5px; }
+.mark i { width: 6px; height: 10px; border: 1px solid #7995a8; border-radius: 1px; }
+.mark i:first-child { background: var(--sky); border-color: var(--sky); }
+nav { gap: clamp(14px,3vw,27px); flex-wrap: wrap; }
+nav a, footer { font-size: .88rem; color: var(--muted); }
+nav a { text-decoration: none; }
+nav a:hover, summary:hover { color: white; text-decoration: underline; }
+.hero { display: grid; grid-template-columns: 1fr minmax(300px,.84fr); gap: clamp(24px,6vw,72px); align-items: center; padding: clamp(48px,7.5vw,90px) 0 46px; }
+.version, .arch { font-family: ui-monospace, "Cascadia Mono", monospace; }
+.version { color: var(--sky); font-size: .83rem; margin: 0 0 13px; }
+h1,h2,p,figure { margin: 0; }
+h1 { max-width: 600px; font-size: clamp(2.75rem,5.1vw,4.45rem); font-weight: 630; letter-spacing: -.065em; line-height: 1.04; }
+h1 span { white-space: nowrap; }
+.intro { color: var(--muted); font-size: clamp(1.05rem,1.8vw,1.23rem); margin-top: 19px; max-width: 40ch; }
+.preview { display: grid; place-items: center; gap: 14px; padding: 26px 18px 16px; border: 1px solid #344557; border-radius: 12px; background: radial-gradient(ellipse at 50% 5%, #30475c, #1b2a39 63%, #192532); }
+.preview img { display: block; max-width: 100%; width: 382px; height: auto; border-radius: 3px; box-shadow: 0 6px 18px #0b101b80; }
+figcaption { color: #c0ced9; font-size: .79rem; }
+.downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+.card { display: grid; grid-template-rows: auto minmax(3.3em,1fr) auto auto auto; padding: clamp(22px,3.4vw,34px); background: #192430; border: 1px solid var(--line); border-radius: 14px; }
+.downloads:has(details[open]) { align-items: start; }
+.card-heading { justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+h2 { font-size: 1.65rem; letter-spacing: -.045em; line-height: 1.2; font-weight: 630; }
+.arch { font-size: .77rem; border: 1px solid #4a5b6c; border-radius: 5px; padding: 2px 7px; color: #d2dce4; }
+.card p, .requirements { color: var(--muted); }
+.requirements { margin: 16px 0 22px; padding-left: 1.15em; font-size: .91rem; }
+.requirements li::marker { color: var(--sky); }
+.button { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--sky); color: #122438; padding: 12px 17px; border: 1px solid transparent; border-radius: 7px; text-decoration: none; font-weight: 680; }
+.file-size { display: inline-flex; gap: 8px; align-items: center; font-size: .76rem; font-weight: 500; white-space: nowrap; }
+.file-size b { font-size: 1.25rem; line-height: 1; }
+.button:hover { background: #ace3ff; }
+details { margin-top: 15px; font-size: .88rem; }
+summary { color: #d2e1eb; cursor: pointer; width: fit-content; }
+details p { margin-top: 11px; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; }
+pre { margin: 9px 0; padding: 10px 12px; background: #111a24; border-radius: 6px; white-space: pre-wrap; }
+footer.wrap { justify-content: space-between; gap: 15px; margin-top: 36px; padding: 21px 0 40px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+@media (max-width: 730px) {
+  .hero { grid-template-columns: 1fr; gap: 24px; padding: 36px 0 26px; }
+  .preview { max-width: 460px; padding: 16px 14px 10px; gap: 8px; }
+  .downloads { grid-template-columns: 1fr; }
+  .card { grid-template-rows: auto; }
+}
+@media (max-width: 420px) {
+  .wrap { width: calc(100% - 28px); }
+  .mast { min-height: 61px; }
+  .mast nav { gap: 11px; }
+}

@@ -1,12 +1,34 @@
 # liteVDM
 
-A lightweight virtual desktop manager for Windows 10 and Windows 11.
+A floating workspace switcher for Windows and Linux X11.
+
+**[Download liteVDM for Windows or Linux](https://xak1234.github.io/liteVDM/)** · [Release assets and SHA-256 checksums](https://github.com/xak1234/liteVDM/releases/latest)
+
+| Download | System | Run |
+| --- | --- | --- |
+| `liteVDM-windows-x64.exe` | Windows 10/11 x64 | Double-click the standalone EXE. Python is bundled. |
+| `liteVDM-linux-x86_64` | 64-bit x86 Linux, glibc 2.35+, libX11, EWMH-compatible X11 session | Run `chmod +x liteVDM-linux-x86_64`, then `./liteVDM-linux-x86_64`. |
+
+## Linux edition
+
+The native X11 strip displays a small layout of the windows on each workspace.
+Click a workspace to switch to it. Right-click another workspace to move the
+active window there while keeping your current workspace on screen. Use the
+mouse wheel to switch, drag the grip to reposition the strip, or click the
+cross to quit. The plus button adds a workspace. Middle-clicking the last
+workspace removes it when the window manager permits changing the count.
+
+The Linux edition requires an X11 login session and uses the window manager's
+workspace protocol. Windows-specific features such as session restore and
+taskbar activation handling are available in the Windows edition.
+
+## Windows edition
 
 ![liteVDM desktop strip](docs/vdm-screenshot.png)
 
 VDM provides a small, always-on-top strip of live desktop previews. Use it to switch desktops, move windows between them, create or close desktops, and restore apps saved for each desktop.
 
-## Features
+### Features
 
 - Live preview pane for each Windows virtual desktop
 - One-click desktop switching
@@ -17,12 +39,12 @@ VDM provides a small, always-on-top strip of live desktop previews. Use it to sw
 - Pin an app's windows across all desktops
 - Optional auto focus: follow a desktop that starts showing activity
 
-## Requirements
+### Requirements for running from source
 
 - Windows 10 or Windows 11
 - Python 3.11 or newer at a current security patch level. Tested on Python 3.12.16.
 
-## Install and run
+### Install and run from source
 
 Use a per-user folder such as `%LOCALAPPDATA%\liteVDM\app` or a checkout where
 only your account and trusted administrators can change files.
@@ -90,7 +112,7 @@ Thresholds live in the config block at the top of `vdm.py` (`AUTO_FOCUS_*`).
 
 ## Local data and privacy
 
-VDM writes `sessions.json`, `settings.json` and `vdm.log` beside the script. Sessions contain full executable paths for apps saved on each desktop; settings store UI preferences. All are intentionally ignored by Git. Delete any of them at any time to reset; VDM will recreate them when needed.
+The Windows EXE writes `sessions.json`, `settings.json` and `vdm.log` under `%LOCALAPPDATA%\liteVDM\state`. Running from source writes them beside the script. Sessions contain full executable paths for apps saved on each desktop; settings store UI preferences. All are intentionally ignored by Git. Delete any of them at any time to reset; VDM will recreate them when needed.
 
 ## Troubleshooting
 
@@ -106,6 +128,28 @@ sessions from changes by other users.
 
 Please report suspected vulnerabilities privately as described in
 [`SECURITY.md`](SECURITY.md).
+
+## Building the downloads
+
+The Windows release uses x64 Python 3.12 and PyInstaller. From the project
+folder in a dedicated build environment, run
+
+```powershell
+python -m pip install -r requirements.txt pyinstaller==6.22.3
+.\packaging\build-windows.ps1 -Python (Get-Command python).Source
+(Start-Process .\dist\liteVDM-windows-x64.exe -ArgumentList '--self-test' -PassThru -Wait).ExitCode
+```
+
+The self-test returns `0` after checking desktop enumeration, taskbar
+notifications, UI Automation and thumbnail rendering in a Windows desktop
+session. Run the source tests with `python -m unittest discover`.
+
+On x86-64 Linux, install a C compiler, Make and the libX11 development
+headers, then run `make -C linux`. The binary is written to
+`dist/liteVDM-linux-x86_64`. The Linux workflow runs
+`bash linux/test-x11.sh dist/liteVDM-linux-x86_64` with Xvfb, Openbox,
+wmctrl, xdotool and X11 utilities. It checks workspace switching, moving an
+active window, adding and removing a workspace, and closing the strip.
 
 ## License
 
