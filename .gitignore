@@ -1,8 +1,11 @@
-# Runtime data (contains local executable paths)
+# Runtime data (contains local executable paths / preferences)
 sessions.json
+settings.json
 
 # Logs and Python-generated files
 *.log
+vdm.log.*
+vdm.py.bak-*
 __pycache__/
 *.py[cod]
 
