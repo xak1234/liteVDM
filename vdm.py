@@ -62,14 +62,7 @@ DEFAULT_SETTINGS = {
     # "show this window on all desktops" pin). Re-applied every tick so new
     # windows of these apps are caught too. Matched on basename, lowercase.
     "pinned_exes": ["aissh6-gui.exe"],
-    # Jabra EVOLVE LINK volume buttons drive desktop switching (vol- = prev
-    # desktop, vol+ = next); the volume keys are swallowed so they no longer
-    # change system volume. Set false to disable.
-    "jabra_buttons": True,
 }
-JABRA_DEBOUNCE = 0.35   # seconds; collapse the device's rapid double-emit
-JABRA_CHORD    = 0.15   # both buttons within this window = Task View chord
-JABRA_POLL_MS  = 40     # how often the main loop drains button presses
 EXE_BLOCKLIST = {"applicationframehost.exe", "textinputhost.exe",
                  "systemsettings.exe", "searchhost.exe",
                  "shellexperiencehost.exe", "startmenuexperiencehost.exe",
@@ -346,6 +339,16 @@ def with_active_border(img, enabled):
     return out
 
 
+def _release_context_menu(menu: tk.Menu) -> None:
+    """Release the grab and let Windows dispatch the selection before disposal."""
+    try:
+        menu.grab_release()
+        menu.after_idle(menu.destroy)
+    except tk.TclError:
+        # Selecting Quit can destroy the entire Tk application during the popup.
+        pass
+
+
 class VDM:
     def __init__(self):
         self.root = tk.Tk()
@@ -379,11 +382,6 @@ class VDM:
         self._titles = {}            # hwnd -> last seen title
         self._focus_candidate = None  # (desktop, consecutive_ticks)
         self._last_auto_focus = 0.0
-        # Jabra EVOLVE LINK buttons -> desktop switch (folded in from the old
-        # standalone jabra_buttons app so no second window is needed).
-        self._jb_last = {}            # per-vk debounce timestamps
-        self._jb_down = {}            # unconsumed presses: vk -> timestamp
-        self._jb_cb = None            # keep the ctypes hook callback alive
 
         self.settings = load_settings()
         if self.settings.get("local_task_switching", True):
@@ -410,12 +408,6 @@ class VDM:
 
         self.root.bind("<Button-3>", self.on_context)
         self.tick()
-        if self.settings.get("jabra_buttons", True):
-            try:
-                self._jb_install_hook()
-                self._jb_pump()
-            except Exception:
-                log.exception("jabra buttons init failed")
         self.root.mainloop()
 
     def placeholder(self, n):
@@ -516,96 +508,6 @@ class VDM:
             return VirtualDesktop.current().number
         except Exception:
             return None
-
-    # ---- Jabra EVOLVE LINK buttons -> desktop switch -------------------
-    def _jabra_switch(self, delta):
-        """Move one desktop left/right for a Jabra button press, wrapping
-        around at both ends, via the same pyvda path a pane click uses."""
-        try:
-            ds = get_virtual_desktops()
-            if not ds:
-                return
-            nums = sorted(d.number for d in ds)
-            cur = VirtualDesktop.current().number
-            i = nums.index(cur) if cur in nums else 0
-            target = nums[(i + delta) % len(nums)]   # wrap around at both ends
-            if VirtualDesktop.current().number != target:
-                VirtualDesktop(target).go()
-            # Deliberate user switch: drop any auto-move hold (as on_release).
-            self._hold_desktop = None
-            self._focus_candidate = None
-        except Exception:
-            log.exception("jabra switch failed")
-
-    def _jabra_taskview(self):
-        """Open Task View (Win+Tab) — both Jabra buttons pressed together."""
-        try:
-            KEYUP, EXT = 0x2, 0x1
-            user32.keybd_event(0x5B, 0, EXT, 0)          # Win down
-            user32.keybd_event(0x09, 0, 0, 0)            # Tab down
-            user32.keybd_event(0x09, 0, KEYUP, 0)        # Tab up
-            user32.keybd_event(0x5B, 0, EXT | KEYUP, 0)  # Win up
-        except Exception:
-            log.exception("jabra taskview failed")
-
-    def _jb_pump(self):
-        """Act on Jabra presses on the main thread. Both buttons together
-        (within JABRA_CHORD) open Task View; a single button switches one
-        desktop -- acted on only after the chord window so a near-simultaneous
-        partner press is caught as a chord instead."""
-        try:
-            d = self._jb_down
-            now = time.time()
-            if 0xAE in d and 0xAF in d and abs(d[0xAE] - d[0xAF]) <= JABRA_CHORD:
-                d.clear()
-                self._jabra_taskview()
-            else:
-                for vk, delta in ((0xAE, -1), (0xAF, +1)):
-                    if vk in d and (now - d[vk]) >= JABRA_CHORD:
-                        del d[vk]
-                        self._jabra_switch(delta)
-        except Exception:
-            log.exception("jabra pump failed")
-        self.root.after(JABRA_POLL_MS, self._jb_pump)
-
-    def _jb_install_hook(self):
-        """Low-level keyboard hook: the Jabra volume buttons become prev/next
-        desktop and the volume keys are swallowed so they stop changing volume.
-        The hook runs on this (main) thread; tk's mainloop pumps it. 64-bit
-        pointer-width ctypes types are required or Windows blocks every key."""
-        VOL = (0xAE, 0xAF)                # the two volume-rocker buttons
-        LRESULT = ctypes.c_ssize_t
-        class _KBDLL(ctypes.Structure):
-            _fields_ = [("vkCode", wintypes.DWORD), ("scanCode", wintypes.DWORD),
-                        ("flags", wintypes.DWORD), ("time", wintypes.DWORD),
-                        ("dwExtraInfo", ctypes.c_size_t)]
-        LPK = ctypes.POINTER(_KBDLL)
-        HOOKPROC = ctypes.CFUNCTYPE(LRESULT, ctypes.c_int,
-                                    wintypes.WPARAM, wintypes.LPARAM)
-        user32.CallNextHookEx.restype = LRESULT
-        user32.CallNextHookEx.argtypes = [wintypes.HHOOK, ctypes.c_int,
-                                          wintypes.WPARAM, wintypes.LPARAM]
-        user32.SetWindowsHookExW.restype = wintypes.HHOOK
-        user32.SetWindowsHookExW.argtypes = [ctypes.c_int, HOOKPROC,
-                                             wintypes.HINSTANCE, wintypes.DWORD]
-
-        def proc(nCode, wParam, lParam):
-            try:
-                if nCode == 0 and wParam in (0x100, 0x104):
-                    vk = ctypes.cast(lParam, LPK).contents.vkCode
-                    if vk in VOL:
-                        now = time.time()
-                        if now - self._jb_last.get(vk, 0) >= JABRA_DEBOUNCE:
-                            self._jb_last[vk] = now
-                            self._jb_down[vk] = now
-                        return LRESULT(1)   # swallow the volume key
-            except Exception:
-                pass
-            return user32.CallNextHookEx(None, nCode, wParam, lParam)
-
-        self._jb_cb = HOOKPROC(proc)      # keep ref alive or it is GC'd
-        h = user32.SetWindowsHookExW(13, self._jb_cb, None, 0)
-        log.info("jabra buttons hook installed: %s", h)
 
     def _arm_desktop_hold(self, stay, moved_to):
         """Remember stay/moved_to so a Windows follow-switch can be undone.
@@ -841,7 +743,7 @@ class VDM:
         try:
             menu.tk_popup(e.x_root, e.y_root)
         finally:
-            menu.grab_release()
+            _release_context_menu(menu)
             self._restore_foreground(previous)
         return "break"
 

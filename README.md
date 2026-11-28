@@ -20,18 +20,22 @@ VDM provides a small, always-on-top strip of live desktop previews. Use it to sw
 ## Requirements
 
 - Windows 10 or Windows 11
-- Python 3.10 or newer
+- Python 3.11 or newer at a current security patch level. Tested on Python 3.12.16.
 
 ## Install and run
 
+Use a per-user folder such as `%LOCALAPPDATA%\liteVDM\app` or a checkout where
+only your account and trusted administrators can change files.
+
 ```powershell
-py -3.10 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python vdm.py
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\vdm.cmd
 ```
 
-Alternatively, after installing the dependencies, run `vdm.cmd`.
+The launcher uses the checkout's `.venv` first, then an activated virtual
+environment, then the Windows Python launcher. To run with a console, use
+`.\.venv\Scripts\python.exe vdm.py`.
 
 ## Controls
 
@@ -45,19 +49,14 @@ Alternatively, after installing the dependencies, run `vdm.cmd`.
 | Click `+` | Create a desktop |
 | Right-click → Settings | Toggle options (highlight active desktop, auto focus) |
 
-Volume down switches to the previous desktop and volume up switches to the next.
-Press both together to open Task View. This setting uses Windows volume-key
-events, including those from keyboards and headsets. To restore normal volume
-control, set `jabra_buttons` to `false` in `settings.json` and restart liteVDM.
-
 ## Keep actions on the current desktop
 
 At startup, VDM sets Windows' taskbar and Alt+Tab window lists to **Only on
 the desktop I'm using**. Clicking File Explorer on the taskbar therefore uses
 the current desktop's windows instead of selecting an Explorer window on a
 different desktop. These are per-user Windows settings and remain set after
-VDM exits. Desktop previews, Win+Ctrl+Arrow and Jabra desktop buttons still
-switch desktops deliberately. Apps pinned to all desktops remain visible.
+VDM exits. Click a desktop preview or press Win+Ctrl+Arrow to switch desktops.
+Apps pinned to all desktops remain visible.
 
 VDM also checks a window's desktop before restoring focus after a context
 menu, so moving a window elsewhere cannot pull you along when the menu closes.
@@ -94,9 +93,9 @@ No telemetry or network service is used.
 
 ## Security
 
-VDM launches only executable paths recorded from the current user's open
-windows, and only when the user double-clicks a desktop preview to restore its
-saved apps. Treat `sessions.json` as private local data and do not share it.
+Double-clicking a desktop preview can launch programs listed in `sessions.json`
+with your Windows permissions. Protect the application folder and its saved
+sessions from changes by other users.
 
 Please report suspected vulnerabilities privately as described in
 [`SECURITY.md`](SECURITY.md).

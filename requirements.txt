@@ -1,3 +1,4 @@
-mss
-Pillow
-pyvda
+mss==10.2.0
+Pillow==13.0.0
+pyvda==0.6.0
+comtypes==1.4.15

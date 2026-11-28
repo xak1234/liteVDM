@@ -17,5 +17,7 @@ practical.
 ## Local data
 
 liteVDM stores `sessions.json` beside the application. It can contain full
-paths to locally installed programs. The file is excluded from version control
-and should not be shared.
+paths to locally installed programs. Restoring a desktop can launch those
+programs under the current Windows account. Install in a private per-user
+folder and restrict write access to the application, its Python environment
+and its session files. Settings and logs can also contain private local data.

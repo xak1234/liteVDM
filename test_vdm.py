@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import time
+import tkinter as tk
 import unittest
 from types import SimpleNamespace
 from unittest.mock import ANY, Mock, patch
@@ -617,6 +618,34 @@ class RemoveDesktopTests(unittest.TestCase):
             manager.remove_desktop(2)
 
         self.assertEqual(manager.sessions, {"1": ["a.exe"], "2": ["b.exe"]})
+
+
+class ContextMenuTests(unittest.TestCase):
+    def setUp(self):
+        self.root = tk.Tk()
+        self.root.withdraw()
+        self.addCleanup(self.root.destroy)
+
+    def test_repeated_dismissal_releases_menu_and_submenus(self):
+        for _ in range(20):
+            menu = tk.Menu(self.root, tearoff=False)
+            submenu = tk.Menu(menu, tearoff=False)
+            menu.add_cascade(label="Settings", menu=submenu)
+            vdm._release_context_menu(menu)
+            self.root.update_idletasks()
+            self.assertFalse(menu.winfo_exists())
+            self.assertFalse(submenu.winfo_exists())
+        self.assertEqual(self.root.winfo_children(), [])
+
+    def test_pending_selection_runs_before_menu_is_destroyed(self):
+        selected = tk.BooleanVar(self.root)
+        menu = tk.Menu(self.root, tearoff=False)
+        menu.add_checkbutton(label="Highlight", variable=selected)
+        self.root.after(0, menu.invoke, 0)
+        vdm._release_context_menu(menu)
+        self.root.update()
+        self.assertTrue(selected.get())
+        self.assertFalse(menu.winfo_exists())
 
 
 class PathNormTests(unittest.TestCase):
